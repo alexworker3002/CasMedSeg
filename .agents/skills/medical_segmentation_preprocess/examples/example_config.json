@@ -1,0 +1,62 @@
+{
+    "dataset_id": 101,
+    "dataset_name": "MnM_EDES",
+    "raw_data_dir": "<RAW_DATA_SOURCE_DIR>",
+    "target_dir": "<WORKSPACE_DIR>/nnUNet_data/nnUNet_raw/Dataset101_MnM_EDES",
+    "preprocessed_dir": "<WORKSPACE_DIR>/nnUNet_data/nnUNet_preprocessed/Dataset101_MnM_EDES",
+    "target_layout": {
+        "images_tr_rel": "imagesTr",
+        "labels_tr_rel": "labelsTr",
+        "images_ts_rel": "imagesTs"
+    },
+    "naming_conventions": {
+        "image_suffix": "_0000",
+        "label_suffix": ""
+    },
+    "metadata_config": {
+        "write_nnunet_json": true,
+        "channel_names": {
+            "0": "MRI"
+        },
+        "labels": {
+            "background": 0,
+            "LV": 1,
+            "MYO": 2,
+            "RV": 3
+        }
+    },
+    "split_config": {
+        "format": "nnunet_json"
+    },
+    "stats_config": {
+        "volume_unit": "mm3",
+        "ratio_denominator": "foreground",
+        "background_value": 0
+    },
+    "subsets": [
+        {
+            "name": "train",
+            "target_type": "imagesTr",
+            "image_folder_rel": "train/img",
+            "label_folder_rel": "train/lab",
+            "image_pattern": "**/*.nii.gz",
+            "label_file_suffix": "_gt",
+            "split_name": "train"
+        },
+        {
+            "name": "valid",
+            "target_type": "imagesTr",
+            "image_folder_rel": "valid/img",
+            "label_folder_rel": "valid/lab",
+            "image_pattern": "**/*.nii.gz",
+            "label_file_suffix": "_gt",
+            "split_name": "val"
+        },
+        {
+            "name": "test",
+            "target_type": "imagesTs",
+            "image_folder_rel": "test/img",
+            "image_pattern": "**/*.nii.gz"
+        }
+    ]
+}
