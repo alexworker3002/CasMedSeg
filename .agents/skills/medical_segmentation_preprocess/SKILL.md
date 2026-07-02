@@ -105,8 +105,13 @@ This script will parse your subsets (glob matching `train`, `valid`, `test`), co
 > - The case IDs in the `train`, `val`, and `test` subsets must be **completely mutually exclusive** to prevent any data leakage.
 > - The preprocessing script enforces this strictly: if any case ID exists in more than one subset, a split violation error is raised and the execution terminates immediately.
 > - **No Mixing of Train and Validation Data for Training**: If the dataset is already split into train and validation sets (or if custom train/val splits are configured), training the model on the combined/mixed training + validation data (e.g. using fold `all` in nnUNet) is **strictly prohibited**. The validation set must remain strictly held-out and only used for validation/evaluation metrics.
+>
+> **Ground Truth Class & Microscopic Structure Checks**:
+> - Before preprocessing, verify whether the dataset is multi-class or single-class.
+> - **Single-class Validation**: If the dataset is single-class, the agent MUST explicitly ask the user for confirmation before proceeding to downstream steps.
+> - **Microscopic/Tiny Structure Warnings**: Inspect labels for micro-structures, tiny lesions, small tumors, or cancer. If detected, halt and ask the user for confirmation, or invoke `search_web` to search for optimal preprocessing methods (e.g. specialized spacing/resampling or loss weights) before completing preprocessing.
 
-### Domain / Source Detection
+### Domain / Source Detection & Safety
 
 During split inspection or preprocessing, the agent **MUST** detect whether samples come from multiple data domains or sources. Use this priority order:
 
@@ -114,7 +119,13 @@ During split inspection or preprocessing, the agent **MUST** detect whether samp
 2. Directory structure when metadata is absent, e.g. `<split>/img/<domain>/<case>.nii.gz`, `<split>/<domain>/images/...`, or equivalent source folder names.
 3. Filename conventions only if documented by the dataset or clearly consistent across all samples.
 
-For each split, report case count and patient count per detected domain/source. If the validation split contains more than one domain/source, record that fact in the generated setup/training documentation and carry the domain mapping forward for evaluation and visualization.
+For each split, report case count and patient count per detected domain/source. 
+
+> [!WARNING]
+> **Domain Selection & Validation Isolation**:
+> - If training, testing, or validation subsets contain data from multiple domains, the agent MUST explicitly prompt the user to confirm which domains to select/include.
+> - Custom mixed training, testing, and validation splits across different domains are strictly prohibited to prevent validation/testing leakage.
+> - If the validation split contains more than one domain/source, record that fact in the generated setup/training documentation and carry the domain mapping forward for evaluation and visualization.
 
 ---
 
@@ -157,6 +168,12 @@ To compute the volume (or area/voxel counts) and ratios for each segmented struc
 ```
 
 > **Required for Model2**: Save to `documents/label_volume_stats.csv` (or path referenced in config). The cascade skill consumes this file for HP/HR thresholds and p50 postprocessing.
+>
+> [!IMPORTANT]
+> **Volume Ratio Calculation Rules**:
+> - If the dataset is multi-class, check if a membership/hierarchical relationship exists between classes.
+> - **Membership Relationship Exists**: The total foreground volume (denominator) MUST be defined as the volume of the largest class.
+> - **No Membership (Parallel/Co-existing Relations)**: The total foreground volume (denominator) MUST be defined as the sum of all individual foreground class volumes.
 
 ### Configuration Parameters
 You can customize the calculation rules by modifying `stats_config` in your JSON configuration:

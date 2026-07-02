@@ -88,3 +88,27 @@ For any skill or workflow that mentions both Model1 and Model2:
 ## Training monitor
 
 Long runs **MUST** follow [training-monitor](skills/training_monitor/SKILL.md): background execution (`tmux` / equivalent), monitor daemon, no tight log polling.
+
+---
+
+## Dataset classification validation and volume analysis
+
+1. **Ground Truth Class Validation**:
+   - The agent MUST determine whether the dataset labels or user inputs are multi-class (multiple foreground categories) or single-class (one foreground category).
+   - If the labels indicate a single-class structure, the agent MUST explicitly ask the user for confirmation before proceeding to any downstream preprocessing or training steps.
+2. **Foreground Volume & Ratio Calculation under Hierarchical Relationships**:
+   - If multi-class labels are detected, the agent MUST evaluate whether there is a hierarchical or membership (隶属) relationship between classes (e.g. nested structures like Tumor Core inside Whole Tumor).
+   - If a hierarchical/membership relationship exists: the total foreground volume (denominator) MUST be defined by the volume of the largest overlapping structure.
+   - If no hierarchical relationship exists (parallel or mutually exclusive/co-existing structures): the total foreground volume (denominator) MUST be defined as the sum of all foreground class volumes.
+3. **Microscopic Structure & Lesion Checks**:
+   - The agent MUST inspect the dataset for the presence of microscopic structures, tiny lesions, small tumors, cancer, etc.
+   - If present, the agent MUST halt and request explicit user confirmation before proceeding with task planning.
+   - Alternatively, the agent can call `search_web` to search for optimal preprocessing methods (e.g., resampling, bounding box cropping, class weighting) and complete the preprocessing accordingly.
+
+## Model definition and domain safety
+
+1. **Key Modeling Details**:
+   - When writing model architectures or configuring files based on user prompts, the agent MUST explicitly define and document parameters, testing/training output paths, and loss function definitions (e.g. DiceLoss, CrossEntropy, or combined losses).
+2. **Multi-domain Isolation**:
+   - If the training, testing, or validation subsets contain data from multiple domains (e.g., multiple vendors, centers, scanners), the agent MUST prompt the user to confirm which domains to select/include.
+   - The agent MUST strictly prohibit any custom mixing of domains across splits that could lead to data leakage and artificially inflate validation/testing metrics.
